@@ -10,9 +10,11 @@ public class CellButton : MonoBehaviour
     public void OnClick()
     {
         Debug.Log($"Click: row={row}, col={column}, isPlayerGrid={isPlayerGrid}");
-        if (!isPlayerGrid)
-        {
+        if (gameManager == null) return;
+
+        if (isPlayerGrid)
+            gameManager.OnPlayerCellClick(row, column);
+        else
             gameManager.MakeMove(row, column);
-        }
     }
 }

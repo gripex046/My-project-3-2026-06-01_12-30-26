@@ -10,7 +10,19 @@ public class Game : MonoBehaviour
     public int[,] playerBoard;
     public int[,] enemyBoard;
 
+    public int currentShipSize = 3;
+    public int currentDirection = 0;
+    public bool placementPhase = true;
+    private Queue<int> shipsToPlace = new Queue<int>(new[] { 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 });
+
+
     private Queue<(int, int)> targetQueue = new Queue<(int, int)>();
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+            currentDirection = (currentDirection == 0 ? 1 : 0);
+    }
 
     public void Init(int rows, int cols)
     {
@@ -20,8 +32,11 @@ public class Game : MonoBehaviour
         playerBoard = new int[rows, cols];
         enemyBoard = new int[rows, cols];
 
-        PlaceShips(playerBoard);
         PlaceShips(enemyBoard);
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                playerBoard[i, j] = 0;
     }
 
     public void ShowPlayerShips()
@@ -236,11 +251,14 @@ public class Game : MonoBehaviour
     void PlaceShip(int[,] board, int size)
     {
         bool placed = false;
+        int rows = board.GetLength(0);
+        int cols = board.GetLength(1);
+
         while (!placed)
         {
             int direction = Random.Range(0, 2);
-            int row = Random.Range(0, 10);
-            int col = Random.Range(0, 10);
+            int row = Random.Range(0, rows);
+            int col = Random.Range(0, cols);
 
             if (CanPlaceShip(board, row, col, size, direction))
             {
@@ -256,27 +274,110 @@ public class Game : MonoBehaviour
 
     bool CanPlaceShip(int[,] board, int row, int col, int size, int direction)
     {
-        if (direction == 0 && col + size > 10) return false;
-        if (direction == 1 && row + size > 10) return false;
+        if (board == null)
+        {
+            Debug.Log("CanPlaceShip: board == null");
+            return false;
+        }
+
+        int rows = board.GetLength(0);
+        int cols = board.GetLength(1);
+
+        if (row < 0 || col < 0 || row >= rows || col >= cols)
+        {
+            Debug.Log($"CanPlaceShip: start out of bounds ({row},{col})");
+            return false;
+        }
+
+        if (direction == 0 && col + size > cols)
+        {
+            Debug.Log($"CanPlaceShip: horizontal out of bounds ({col}+{size} > {cols})");
+            return false;
+        }
+        if (direction == 1 && row + size > rows)
+        {
+            Debug.Log($"CanPlaceShip: vertical out of bounds ({row}+{size} > {rows})");
+            return false;
+        }
 
         for (int i = 0; i < size; i++)
         {
             int r = row + (direction == 1 ? i : 0);
             int c = col + (direction == 0 ? i : 0);
 
-            if (board[r, c] == 1) return false;
+            if (board[r, c] != 0)
+            {
+                Debug.Log($"CanPlaceShip: cell occupied at ({r},{c}) value={board[r,c]}");
+                return false;
+            }
 
             for (int dr = -1; dr <= 1; dr++)
             {
                 for (int dc = -1; dc <= 1; dc++)
                 {
                     int nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10)
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols)
                     {
-                        if (board[nr, nc] == 1) return false;
+                        if (board[nr, nc] != 0)
+                        {
+                            Debug.Log($"CanPlaceShip: surrounding occupied at ({nr},{nc}) value={board[nr,nc]}");
+                            return false;
+                        }
                     }
                 }
             }
+        }
+        return true;
+    }
+
+    public void OnPlayerCellClick(int row, int col)
+    {
+        if (!placementPhase) return;
+
+        if (playerBoard == null)
+        {
+            Debug.Log("OnPlayerCellClick: playerBoard == null. Вы должны вызвать Init(rows, cols) перед размещением кораблей.");
+            return;
+        }
+
+        if (shipsToPlace.Count == 0)
+        {
+            placementPhase = false;
+            Debug.Log("Розстановка завершена, починаємо гру!");
+            return;
+        }
+
+        int size = shipsToPlace.Peek();
+
+        if (!CanPlaceShip(playerBoard, row, col, size, currentDirection))
+        {
+            Debug.Log($"Невозможно разместить корабль: size={size}, dir={(currentDirection==0? "H" : "V")}, start=({row},{col}), board={playerBoard.GetLength(0)}x{playerBoard.GetLength(1)}");
+            return;
+        }
+
+        bool success = PlaceShipManual(playerBoard, row, col, size, currentDirection);
+
+        if (success)
+        {
+            shipsToPlace.Dequeue();
+            ShowPlayerShips();
+            Debug.Log($"Корабель {size}-палубний розміщено на ({row},{col})");
+        }
+        else
+        {
+            Debug.Log("Не можна розмістити корабель тут!");
+        }
+    }
+
+    public bool PlaceShipManual(int[,] board, int row, int col, int size, int direction)
+    {
+        if (!CanPlaceShip(board, row, col, size, direction)) return false;
+
+        for (int i = 0; i < size; i++)
+        {
+            int r = row + (direction == 1 ? i : 0);
+            int c = col + (direction == 0 ? i : 0);
+            board[r, c] = 1;
         }
         return true;
     }

@@ -36,12 +36,23 @@ public class Grids : MonoBehaviour
                 btnScript.column = j;
                 btnScript.isPlayerGrid = isPlayerGrid;
 
+                Button btn = cell.GetComponent<Button>();
+                btn.onClick.RemoveAllListeners();
+
+                int ri = i;
+                int cj = j;
+
                 if (isPlayerGrid)
-                    _gameManager.playerButtons[i, j] = cell.GetComponent<Button>();
+                {
+                    _gameManager.playerButtons[ri, cj] = btn;
+                    btn.onClick.AddListener(() => _gameManager.OnPlayerCellClick(ri, cj));
+                }
                 else
-                    _gameManager.enemyButtons[i, j] = cell.GetComponent<Button>();
+                {
+                    _gameManager.enemyButtons[ri, cj] = btn;
+                    btn.onClick.AddListener(() => _gameManager.MakeMove(ri, cj));
+                }
             }
         }
     }
-
 }

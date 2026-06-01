@@ -421,6 +421,7 @@ GameObject:
   - component: {fileID: 1861010716}
   - component: {fileID: 1861010715}
   - component: {fileID: 1861010717}
+  - component: {fileID: 1861010718}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -473,6 +474,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 382f23e25a14e6e48b78d735f5d28d67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game
+  currentShipSize: 3
+  currentDirection: 0
+  placementPhase: 1
+--- !u!114 &1861010718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861010714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d3fd3c26bcbc4a4bb1326cc4ed8b2ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputPlacement
+  game: {fileID: 1861010717}
+  inputField: {fileID: 0}
+  sizeDropdown: {fileID: 0}
+  placeButton: {fileID: 0}
 --- !u!1 &1917114729
 GameObject:
   m_ObjectHideFlags: 0
